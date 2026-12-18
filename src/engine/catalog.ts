@@ -186,7 +186,7 @@ export interface ModelSpec {
 }
 
 const QWEN_QUANTS: QuantOption[] = [
-  { file: "qwen-image-2.1-turbo-Q4_K_M.gguf", label: "Q4_K_M", sizeGb: 9.3, note: "Default · balanced quality and size" },
+  { file: "qwen-image-2.1-turbo-Q4_K_M.gguf", label: "Q4_K_M", sizeGb: 9.3, note: "Default · balanced quant" },
   { file: "qwen-image-2.1-turbo-Q2_K.gguf", label: "Q2_K", sizeGb: 7.6, note: "Smallest" },
   { file: "qwen-image-2.1-turbo-Q3_K_S.gguf", label: "Q3_K_S", sizeGb: 7.8 },
   { file: "qwen-image-2.1-turbo-Q3_K_M.gguf", label: "Q3_K_M", sizeGb: 8.3 },
@@ -203,11 +203,11 @@ const QWEN_BASE_QUANTS: QuantOption[] = QWEN_QUANTS.map((q) => ({
   ...q,
   file: q.file.replace("qwen-image-2.1-turbo-", "qwen-image-2.1-"),
   sizeGb: Number((q.sizeGb + 0.7).toFixed(1)),
-  note: q.label === "Q4_K_M" ? "Default · paired with the DMD2 LoRA" : q.note,
+  note: q.label === "Q4_K_M" ? "Default · DMD2 recipe" : q.note,
 }));
 
 const FLUX3_QUANTS: QuantOption[] = [
-  { file: "flux-3-image-klein-UD-Q4_K_XL.gguf", label: "UD-Q4_K_XL", sizeGb: 13.1, note: "Default · Unsloth dynamic quant" },
+  { file: "flux-3-image-klein-UD-Q4_K_XL.gguf", label: "UD-Q4_K_XL", sizeGb: 13.1, note: "Default · dynamic quant" },
   { file: "flux-3-image-klein-UD-Q2_K_XL.gguf", label: "UD-Q2_K_XL", sizeGb: 11.8, note: "Smallest" },
   { file: "flux-3-image-klein-Q3_K_M.gguf", label: "Q3_K_M", sizeGb: 12.2 },
   { file: "flux-3-image-klein-UD-Q3_K_XL.gguf", label: "UD-Q3_K_XL", sizeGb: 12.5 },
@@ -220,7 +220,7 @@ const FLUX3_QUANTS: QuantOption[] = [
 ];
 
 const KANDINSKY_QUANTS: QuantOption[] = [
-  { file: "Kandinsky-ImageSR-2.0-x1-Q8_0.gguf", label: "Q8_0", sizeGb: 4.4, note: "One-step transformer · 8-bit" },
+  { file: "Kandinsky-ImageSR-2.0-x1-Q8_0.gguf", label: "Q8_0", sizeGb: 4.4, note: "Default · 8-bit weights" },
 ];
 
 const BONSAI_STEPS: StepsSpec = { default: 4, min: 1, max: 50, hint: "Distilled for 4 steps — extra steps rarely help." };
