@@ -1,19 +1,16 @@
-import { ArrowRight, ImagePlus, RefreshCw, Sparkles, UploadCloud, X } from "lucide-react";
+import { ArrowRight, ImagePlus, RefreshCw, UploadCloud, X } from "lucide-react";
 import { placementLabel } from "../../../engine/catalog";
 import { cn } from "../../../lib/cn";
 import { useStudioStore } from "../../../store/studio";
 import { useFormsState } from "../../../store/selectors";
-import { Slider } from "../../ui/primitives";
 import { Dropzone } from "../ImageDropzone";
-import { AdvancedSection, Callout, ControlSection, ModelSwapHint, PlacementControl } from "./shared";
+import { AdvancedSection, Callout, ControlSection, ModelSwapHint, PlacementControl, SliderField } from "./shared";
 
 const FACTORS: { value: 1 | 2 | 4; label: string; name: string; desc: string }[] = [
   { value: 1, label: "1×", name: "Enhance", desc: "Same size. Cleans blur, noise and compression while keeping text legible." },
   { value: 2, label: "2×", name: "Double", desc: "Twice as wide and tall. A balanced boost for photos and art." },
   { value: 4, label: "4×", name: "Quadruple", desc: "Four times each side. Maximum new texture — best on clean inputs." },
 ];
-
-const DROPZONE_ACTIVE = "border-[color-mix(in_srgb,var(--accent-from)_65%,transparent)] bg-[color-mix(in_srgb,var(--accent-from)_10%,transparent)]";
 
 export function UpscaleControls() {
   const forms = useFormsState();
@@ -30,63 +27,64 @@ export function UpscaleControls() {
 
   return (
     <>
-      <ControlSection title="Source picture" aside={pic ? <span className="font-mono text-[11px] text-mist-400">{pic.width} × {pic.height}</span> : <span className="text-[11px] text-mist-500">required</span>}>
+      <ControlSection
+        title="Source picture"
+        aside={pic ? <span className="font-mono text-[11px] tabular-nums text-fg-3">{pic.width} × {pic.height}</span> : <span className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-fg-5">required</span>}
+      >
         {!pic ? (
           <Dropzone
             onFiles={(files) => files[0] && void setPicture(files[0])}
             className={({ dragging }) =>
               cn(
-                "rounded-2xl border border-dashed px-4 py-5 text-center transition-all duration-200",
-                dragging ? DROPZONE_ACTIVE : "border-white/[0.14] bg-white/[0.02] hover:border-white/[0.28] hover:bg-white/[0.035]",
+                "rounded-lg border border-dashed px-4 py-5 text-center transition-colors duration-150",
+                dragging ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_8%,transparent)]" : "border-white/[0.12] bg-surface/40 hover:border-white/[0.24] hover:bg-surface-2/50",
               )
             }
           >
             {({ dragging }) => (
               <div className="flex flex-col items-center gap-1.5">
-                <span className={cn("flex size-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-mist-300", dragging && "accent-bg border-transparent")}>
-                  <UploadCloud className="size-4.5" />
+                <span className={cn("flex size-9 items-center justify-center rounded-lg border border-line bg-surface text-fg-3", dragging && "border-[var(--accent)] text-[var(--accent)]")}>
+                  <UploadCloud className="size-4" />
                 </span>
-                <div className="text-[13px] font-medium text-mist-100">{dragging ? "Drop the picture" : "Drop a picture or click to browse"}</div>
-                <div className="text-[11.5px] leading-relaxed text-mist-500">PNG, JPEG or WebP · up to 40 MB · or paste with ⌘V</div>
+                <div className="mt-0.5 text-[12.5px] font-medium text-fg-2">{dragging ? "Drop the picture" : "Drop a picture or click to browse"}</div>
+                <div className="text-[11.5px] leading-relaxed text-fg-4">PNG, JPEG or WebP · up to 40 MB · or paste with ⌘V</div>
               </div>
             )}
           </Dropzone>
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.02]">
-            <Dropzone
-              clickable={false}
-              onFiles={(files) => files[0] && void setPicture(files[0])}
-              className={({ dragging }) => cn("relative p-2.5 transition-all duration-200", dragging && "bg-[color-mix(in_srgb,var(--accent-from)_10%,transparent)]")}
-            >
-              {({ openPicker, dragging }) => (
-                <div className="flex items-center gap-3">
-                  <div className="checkerboard relative flex h-20 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10">
-                    <img src={pic.previewUrl} alt={pic.name} className="h-full w-full object-contain" />
-                    {dragging && <div className="absolute inset-0 flex items-center justify-center bg-black/60 text-[10px] font-medium text-white">Drop to replace</div>}
+          <Dropzone
+            clickable={false}
+            onFiles={(files) => files[0] && void setPicture(files[0])}
+            className={({ dragging }) => cn("rounded-lg border bg-surface/50 p-2.5 transition-colors", dragging ? "border-[var(--accent)]" : "border-line")}
+          >
+            {({ openPicker, dragging }) => (
+              <div className="flex items-center gap-3">
+                <div className="checkerboard relative flex h-[74px] w-[98px] shrink-0 items-center justify-center overflow-hidden rounded-md border border-line">
+                  <img src={pic.previewUrl} alt={pic.name} className="h-full w-full object-contain" />
+                  {dragging && <div className="absolute inset-0 flex items-center justify-center bg-black/65 text-[10px] font-medium text-white">Drop to replace</div>}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-[12.5px] font-medium text-fg">{pic.name}</div>
+                  <div className="mt-0.5 font-mono text-[11px] text-fg-4">
+                    {pic.width} × {pic.height} px
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-[13px] font-medium text-mist-100">{pic.name}</div>
-                    <div className="mt-0.5 font-mono text-[11.5px] text-mist-400">
-                      {pic.width} × {pic.height} px
-                    </div>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      <button type="button" onClick={openPicker} className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-[11.5px] font-medium text-mist-200 transition hover:bg-white/[0.08] hover:text-white">
-                        <RefreshCw className="size-3" /> Replace
-                      </button>
-                      <button type="button" onClick={clearPicture} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] text-mist-400 transition hover:bg-rose-500/10 hover:text-rose-200">
-                        <X className="size-3" /> Remove
-                      </button>
-                    </div>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    <button type="button" onClick={openPicker} className="inline-flex h-6 items-center gap-1 rounded-md border border-line bg-surface px-2 text-[11px] font-medium text-fg-2 transition-colors hover:border-line-strong hover:text-fg">
+                      <RefreshCw className="size-2.5" /> Replace
+                    </button>
+                    <button type="button" onClick={clearPicture} className="inline-flex h-6 items-center gap-1 rounded-md px-2 text-[11px] text-fg-4 transition-colors hover:bg-red-500/10 hover:text-red-300">
+                      <X className="size-2.5" /> Remove
+                    </button>
                   </div>
                 </div>
-              )}
-            </Dropzone>
-          </div>
+              </div>
+            )}
+          </Dropzone>
         )}
-        <Callout icon={<Sparkles className="size-3.5" />}>No prompt needed — Kandinsky ImageSR is text-free and adds detail one flow step at a time, tile by tile.</Callout>
+        <Callout>No prompt needed — Kandinsky ImageSR is text-free and adds detail one flow step at a time, tile by tile.</Callout>
       </ControlSection>
 
-      <ControlSection title="Upscale factor" aside={<span className="text-[11px] text-mist-500">one step per tile</span>}>
+      <ControlSection title="Upscale factor" aside={<span className="font-mono text-[10.5px] text-fg-5">1 step / tile</span>}>
         <div className="grid grid-cols-3 gap-2">
           {FACTORS.map((factor) => {
             const active = form.scale === factor.value;
@@ -97,40 +95,44 @@ export function UpscaleControls() {
                 aria-pressed={active}
                 onClick={() => patch({ scale: factor.value })}
                 className={cn(
-                  "rounded-2xl border p-3 text-center transition-all duration-200",
+                  "flex flex-col items-center justify-center gap-0.5 rounded-lg border py-2.5 transition-colors duration-150",
                   active
-                    ? "border-[color-mix(in_srgb,var(--accent-from)_55%,transparent)] bg-[color-mix(in_srgb,var(--accent-from)_12%,transparent)] shadow-[0_12px_30px_-18px_var(--accent-from)]"
-                    : "border-white/[0.07] bg-white/[0.02] hover:border-white/[0.16] hover:bg-white/[0.04]",
+                    ? "border-[color-mix(in_srgb,var(--accent)_45%,transparent)] bg-[color-mix(in_srgb,var(--accent)_8%,transparent)]"
+                    : "border-line bg-surface text-fg-2 hover:border-line-strong hover:bg-surface-2",
                 )}
               >
-                <div className={cn("font-display text-2xl font-semibold tracking-tight", active ? "text-white" : "text-mist-200")}>{factor.label}</div>
-                <div className={cn("mt-0.5 text-[12px] font-medium", active ? "text-[color-mix(in_srgb,var(--accent-from)_55%,white)]" : "text-mist-400")}>{factor.name}</div>
+                <span className={cn("font-mono text-[15px] font-semibold leading-tight", active ? "text-fg" : "text-fg-2")}>{factor.label}</span>
+                <span className={cn("text-[11px] font-medium leading-tight", active ? "text-[color-mix(in_srgb,var(--accent)_65%,white)]" : "text-fg-4")}>{factor.name}</span>
               </button>
             );
           })}
         </div>
-        <p className="text-xs leading-relaxed text-mist-400">{FACTORS.find((f) => f.value === form.scale)?.desc}</p>
+        <p className="text-[11.5px] leading-relaxed text-fg-4">{FACTORS.find((f) => f.value === form.scale)?.desc}</p>
 
         {pic && outW && outH ? (
-          <div className="rounded-2xl border border-white/[0.07] bg-black/25 px-3.5 py-3">
-            <div className="flex items-center justify-between gap-2 text-[12.5px]">
+          <div className="rounded-lg border border-line bg-surface px-3.5 py-3">
+            <div className="flex items-center justify-between gap-2">
               <div>
-                <div className="text-[10.5px] font-semibold uppercase tracking-[0.15em] text-mist-500">Input</div>
-                <div className="mt-0.5 font-mono tabular-nums text-mist-300">{pic.width} × {pic.height}</div>
+                <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-fg-5">Input</div>
+                <div className="mt-1 font-mono text-[12.5px] tabular-nums text-fg-2">
+                  {pic.width} × {pic.height}
+                </div>
               </div>
-              <ArrowRight className="size-4 shrink-0 text-mist-600" />
+              <ArrowRight className="size-3.5 shrink-0 text-fg-5" />
               <div className="text-right">
-                <div className="text-[10.5px] font-semibold uppercase tracking-[0.15em] text-mist-500">Output</div>
-                <div className="mt-0.5 font-mono font-semibold tabular-nums text-white accent-text">{outW} × {outH}</div>
+                <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-fg-5">Output</div>
+                <div className="mt-1 font-mono text-[12.5px] font-semibold tabular-nums text-fg">
+                  {outW} × {outH}
+                </div>
               </div>
             </div>
-            <div className="mt-2 border-t border-white/[0.06] pt-2 text-right text-[11px] text-mist-500">
-              {megapixels !== null && megapixels >= 0.01 ? `${megapixels >= 10 ? megapixels.toFixed(0) : megapixels.toFixed(1)} megapixels` : "tiny output"} · {form.scale}× upscale
+            <div className="mt-2.5 border-t border-line pt-2 text-right font-mono text-[10.5px] text-fg-4">
+              {megapixels !== null ? `${megapixels >= 10 ? megapixels.toFixed(0) : megapixels.toFixed(1)} MP` : "tiny"} · {form.scale}×
             </div>
           </div>
         ) : (
-          <div className="flex items-center gap-2 rounded-2xl border border-dashed border-white/[0.1] px-3.5 py-3 text-[12px] text-mist-500">
-            <ImagePlus className="size-4 shrink-0" /> Add a picture above to preview the output size.
+          <div className="flex items-center gap-2 rounded-lg border border-dashed border-white/[0.1] px-3.5 py-3 text-[11.5px] text-fg-4">
+            <ImagePlus className="size-3.5 shrink-0" /> Add a picture above to preview the output size.
           </div>
         )}
         {large && (
@@ -141,7 +143,7 @@ export function UpscaleControls() {
       </ControlSection>
 
       <ControlSection title="Creativity">
-        <Slider
+        <SliderField
           label="Detail synthesis"
           min={0}
           max={8}
@@ -158,8 +160,8 @@ export function UpscaleControls() {
         />
       </ControlSection>
 
-      <AdvancedSection description={`Overlap ${Math.round(form.overlap * 100)}% · Memory: ${placementLabel(form.placement).split(" · ")[0]}`}>
-        <Slider
+      <AdvancedSection description={`Overlap ${Math.round(form.overlap * 100)}% · ${placementLabel(form.placement).split(" · ")[0]}`}>
+        <SliderField
           label="Tile overlap"
           min={0.1}
           max={0.5}

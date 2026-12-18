@@ -1,14 +1,15 @@
-import { Clapperboard, Film, Gauge, Sparkles } from "lucide-react";
+import { Clapperboard, Gauge } from "lucide-react";
 import { effectiveGuidance, getModel, placementLabel } from "../../../engine/catalog";
 import { cn } from "../../../lib/cn";
 import { randomPrompt, VIDEO_PROMPTS } from "../../../lib/prompts";
 import { useStudioStore } from "../../../store/studio";
 import { useFormsState } from "../../../store/selectors";
-import { Badge, Switch, inputClass } from "../../ui/primitives";
+import { Badge } from "../../ui/primitives";
 import {
   AdvancedSection,
   Callout,
   ControlSection,
+  FieldRow,
   GuidanceControl,
   ModelSwapHint,
   PlacementControl,
@@ -16,6 +17,7 @@ import {
   PromptIdeas,
   SeedControl,
   StepsControl,
+  SwitchRow,
 } from "./shared";
 
 export function VideoControls() {
@@ -37,7 +39,7 @@ export function VideoControls() {
   const showDraftTip = frameOption.frames >= 49 || size.width * size.height > 300_000;
   const f16 = Boolean(gpu?.shaderF16);
 
-  const advancedSummary = [useLora ? "CausVid LoRA · 4 steps" : "Full sampling", form.cache ? "Block cache on" : null, form.halfPrecision ? "FP16 denoiser" : "FP32 denoiser", `Memory: ${placementLabel(form.placement).split(" · ")[0]}`]
+  const advancedSummary = [useLora ? "CausVid · 4 steps" : "Full sampling", form.cache ? "Cache on" : null, form.halfPrecision ? "FP16" : "FP32", placementLabel(form.placement).split(" · ")[0]]
     .filter(Boolean)
     .join(" · ");
 
@@ -54,9 +56,16 @@ export function VideoControls() {
         <PromptIdeas items={VIDEO_PROMPTS.slice(0, 4).map((p) => ({ label: p.label, onClick: () => patch({ prompt: p.text }) }))} />
       </ControlSection>
 
-      <ControlSection title="Frame &amp; length" aside={<span className="font-mono text-[11px] tabular-nums text-mist-400">{size.width} × {size.height} · {seconds.toFixed(1)} s</span>}>
+      <ControlSection
+        title="Frame & length"
+        aside={
+          <span className="font-mono text-[11px] tabular-nums text-fg-3">
+            {size.width} × {size.height} · {seconds.toFixed(1)} s
+          </span>
+        }
+      >
         <div className="space-y-2">
-          <div className="text-[13px] font-medium text-mist-200">Resolution</div>
+          <div className="text-[12.5px] font-medium text-fg-2">Resolution</div>
           <div className="grid grid-cols-2 gap-1.5">
             {video.sizes.map((option) => {
               const active = option.id === size.id;
@@ -67,14 +76,14 @@ export function VideoControls() {
                   aria-pressed={active}
                   onClick={() => patch({ sizeId: option.id })}
                   className={cn(
-                    "flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left transition-all duration-200",
+                    "flex h-9 items-center justify-between gap-2 rounded-lg border px-2.5 text-left transition-colors duration-150",
                     active
-                      ? "border-[color-mix(in_srgb,var(--accent-from)_55%,transparent)] bg-[color-mix(in_srgb,var(--accent-from)_12%,transparent)]"
-                      : "border-white/[0.07] bg-white/[0.02] hover:border-white/[0.16] hover:bg-white/[0.04]",
+                      ? "border-[color-mix(in_srgb,var(--accent)_45%,transparent)] bg-[color-mix(in_srgb,var(--accent)_8%,transparent)]"
+                      : "border-line bg-surface hover:border-line-strong hover:bg-surface-2",
                   )}
                 >
-                  <span className={cn("font-mono text-[12.5px] tabular-nums", active ? "font-semibold text-white" : "text-mist-200")}>{option.label}</span>
-                  {option.tag && <span className={cn("shrink-0 text-[10px] font-medium", active ? "text-[color-mix(in_srgb,var(--accent-from)_55%,white)]" : "text-mist-500")}>{option.tag}</span>}
+                  <span className={cn("font-mono text-[11.5px] tabular-nums", active ? "font-medium text-fg" : "text-fg-2")}>{option.label}</span>
+                  {option.tag && <span className={cn("shrink-0 text-[10px]", active ? "text-[color-mix(in_srgb,var(--accent)_65%,white)]" : "text-fg-4")}>{option.tag}</span>}
                 </button>
               );
             })}
@@ -82,9 +91,9 @@ export function VideoControls() {
         </div>
 
         <div className="space-y-2">
-          <div className="flex items-baseline justify-between">
-            <span className="text-[13px] font-medium text-mist-200">Clip length</span>
-            <span className="font-mono text-[11px] text-mist-500">{frameOption.frames} frames</span>
+          <div className="flex h-5 items-center justify-between">
+            <span className="text-[12.5px] font-medium text-fg-2">Clip length</span>
+            <span className="font-mono text-[11px] text-fg-4">{frameOption.frames} frames</span>
           </div>
           <div className="grid grid-cols-5 gap-1.5">
             {video.frames.map((option) => {
@@ -97,25 +106,26 @@ export function VideoControls() {
                   title={`${option.seconds} at ${video.fps} fps`}
                   onClick={() => patch({ frames: option.frames })}
                   className={cn(
-                    "flex flex-col items-center gap-0.5 rounded-xl border px-1 py-2 transition-all duration-200",
+                    "flex h-[50px] flex-col items-center justify-center gap-0.5 rounded-lg border transition-colors duration-150",
                     active
-                      ? "border-transparent accent-bg shadow-[0_10px_24px_-14px_var(--accent-from)]"
-                      : "border-white/[0.07] bg-white/[0.02] text-mist-300 hover:border-white/[0.16] hover:bg-white/[0.04]",
+                      ? "border-[color-mix(in_srgb,var(--accent)_45%,transparent)] bg-[color-mix(in_srgb,var(--accent)_8%,transparent)]"
+                      : "border-line bg-surface hover:border-line-strong hover:bg-surface-2",
                   )}
-                  style={active ? { color: "var(--accent-fg, #fff)" } : undefined}
                 >
-                  <span className={cn("font-mono text-[13px] font-semibold tabular-nums", active ? "" : "text-mist-100")}>{option.label}</span>
-                  <span className={cn("text-[10px] tabular-nums", active ? "opacity-70" : "text-mist-500")}>{option.frames} f</span>
+                  <span className={cn("font-mono text-[12px] font-semibold leading-none tabular-nums", active ? "text-fg" : "text-fg-2")}>{option.label}</span>
+                  <span className={cn("font-mono text-[10px] leading-none tabular-nums", active ? "text-[color-mix(in_srgb,var(--accent)_65%,white)]" : "text-fg-4")}>{option.frames} f</span>
                 </button>
               );
             })}
           </div>
-          <p className="text-[11.5px] text-mist-500">16 fps · {frameOption.frames} frames = {seconds.toFixed(1)} seconds. Non 4k+1 counts are rounded down by Wan.</p>
+          <p className="text-[11.5px] leading-relaxed text-fg-4">
+            16 fps · {frameOption.frames} frames = {seconds.toFixed(1)} s. Non 4k+1 counts are rounded down by Wan.
+          </p>
         </div>
 
         {showDraftTip && (
-          <Callout tone="info" icon={<Gauge className="size-3.5" />}>
-            Video diffusion is slow. For a quick first test pick <strong className="font-semibold text-mist-100">416 × 256</strong> and <strong className="font-semibold text-mist-100">1 s</strong> — then scale up once you know your speed.
+          <Callout icon={<Gauge className="size-3.5" />}>
+            Video diffusion is slow. For a quick first test pick <strong className="font-medium text-fg-2">416 × 256</strong> and <strong className="font-medium text-fg-2">1 s</strong>, then scale up once you know your speed.
           </Callout>
         )}
       </ControlSection>
@@ -123,30 +133,26 @@ export function VideoControls() {
       <ControlSection title="Sampling">
         <StepsControl model={model} useLora={useLora} value={form.steps} onChange={(steps) => patch({ steps })} />
         <GuidanceControl model={model} useLora={useLora} value={form.guidance} onChange={(guidance) => patch({ guidance })} />
-        <div className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <label htmlFor="video-negative" className="text-[13px] font-medium text-mist-200">
-              Negative prompt
-            </label>
-            {!canUseNegative && <span className="text-[11px] text-mist-500">{guidanceLocked ? "CausVid runs guidance-free" : "enabled above guidance 1"}</span>}
-          </div>
+        <FieldRow
+          label="Negative prompt"
+          aside={!canUseNegative ? <span className="font-mono text-[10.5px] text-fg-5">{guidanceLocked ? "runs guidance-free" : "needs guidance > 1"}</span> : undefined}
+        >
           <textarea
-            id="video-negative"
             rows={2}
             value={form.negativePrompt}
             disabled={!canUseNegative}
             onChange={(event) => patch({ negativePrompt: event.target.value })}
-            placeholder={canUseNegative ? "What to avoid: blurry, distorted faces, flicker, text overlays, jitter…" : "Turn off the CausVid LoRA and raise guidance to use a negative prompt."}
-            className={cn(inputClass, "min-h-[62px] resize-none leading-relaxed", !canUseNegative && "cursor-not-allowed opacity-50")}
+            placeholder={canUseNegative ? "What to avoid: blurry, distorted faces, flicker, text overlays…" : "Turn off CausVid and raise guidance to use a negative prompt."}
+            className="field min-h-[60px] resize-none leading-relaxed"
           />
-        </div>
+        </FieldRow>
         <SeedControl task="video" />
       </ControlSection>
 
       <AdvancedSection description={advancedSummary}>
         {model.lora?.mode === "toggle" && (
-          <div className="rounded-xl border border-white/[0.07] bg-black/20 p-3">
-            <Switch
+          <div className="space-y-2 rounded-lg border border-line bg-surface p-3">
+            <SwitchRow
               checked={form.useLora}
               onChange={(useLora) => patch({ useLora })}
               label={
@@ -157,43 +163,37 @@ export function VideoControls() {
               }
               description={model.lora.note}
             />
-            {useLora && <p className="mt-2 text-[11.5px] leading-relaxed text-mist-500">With CausVid on: {model.lora.steps} steps, guidance 1. Turning it off switches to {model.steps.default} steps, guidance {model.guidance?.default ?? 5} and unlocks the negative prompt.</p>}
+            {useLora && (
+              <p className="text-[11.5px] leading-relaxed text-fg-4">
+                With CausVid: {model.lora.steps} steps, guidance 1. Off: {model.steps.default} steps, guidance {model.guidance?.default ?? 5} and the negative prompt unlocks.
+              </p>
+            )}
           </div>
         )}
 
-        <Switch
+        <SwitchRow
           checked={form.cache}
           onChange={(cache) => patch({ cache })}
-          label={
-            <span className="flex items-center gap-1.5">
-              <Sparkles className="size-3.5 text-amber-300" /> First-block cache
-            </span>
-          }
-          description="Skip the remaining transformer blocks on steps that barely change (threshold 0.05). Speeds up denoising and visibly changes the output slightly."
+          label="First-block cache"
+          description="Skip remaining transformer blocks on steps that barely change (threshold 0.05). Speeds up denoising and slightly changes the output."
         />
 
-        <div className="space-y-1.5">
-          <Switch
-            checked={form.halfPrecision && f16}
-            onChange={(halfPrecision) => patch({ halfPrecision })}
-            disabled={!f16}
-            label={
-              <span className="flex items-center gap-1.5">
-                <Film className="size-3.5 text-mist-400" /> FP16 denoiser
-              </span>
-            }
-            description={
-              f16
-                ? "Compute the transformer in float16 instead of float32: roughly half the memory and faster steps. Text encoder and VAE stay float32."
-                : "This adapter does not expose the shader-f16 feature, so the denoiser stays in float32. Try Chrome or Edge on a desktop GPU."
-            }
-          />
-        </div>
+        <SwitchRow
+          checked={form.halfPrecision && f16}
+          onChange={(halfPrecision) => patch({ halfPrecision })}
+          disabled={!f16}
+          label="FP16 denoiser"
+          description={
+            f16
+              ? "Compute the transformer in float16 instead of float32: roughly half the memory and faster steps. Text encoder and VAE stay float32."
+              : "This adapter does not expose shader-f16, so the denoiser stays in float32. Try desktop Chrome or Edge on a GPU."
+          }
+        />
 
-        <div className="space-y-2">
-          <PlacementControl value={form.placement} onChange={(placement) => patch({ placement })} />
-        </div>
-        <Callout icon={<Clapperboard className="size-3.5" />}>Text encoder: UMT5-XXL in Q5_K_M GGUF (4.2 GB) · denoiser: FP16 (2.8 GB) · VAE (0.5 GB) · encoded to H.264 MP4 at 16 fps via WebCodecs.</Callout>
+        <PlacementControl value={form.placement} onChange={(placement) => patch({ placement })} />
+        <Callout icon={<Clapperboard className="size-3.5" />}>
+          UMT5-XXL Q5_K_M text encoder (4.2 GB) · FP16 denoiser (2.8 GB) · VAE (0.5 GB) · encoded to H.264 MP4 at 16 fps with WebCodecs.
+        </Callout>
         <ModelSwapHint task="video" />
       </AdvancedSection>
     </>

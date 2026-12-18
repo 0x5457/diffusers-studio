@@ -1,11 +1,10 @@
 import { useMemo } from "react";
-import { Sparkles } from "lucide-react";
 import { defaultGguf, getModel, placementLabel, quantLabel } from "../../../engine/catalog";
 import { computeDimensions, getAspect } from "../../../engine/dimensions";
 import { IMAGE_PROMPTS, randomPrompt } from "../../../lib/prompts";
 import { useStudioStore } from "../../../store/studio";
 import { useFormsState } from "../../../store/selectors";
-import { Badge, Switch } from "../../ui/primitives";
+import { Badge } from "../../ui/primitives";
 import {
   AdvancedSection,
   AspectPicker,
@@ -20,6 +19,7 @@ import {
   SeedControl,
   SizeControl,
   StepsControl,
+  SwitchRow,
   TokenField,
 } from "./shared";
 
@@ -33,7 +33,7 @@ export function ImageControls() {
   const useLora = model.lora?.mode === "toggle" ? form.useLora : false;
   const gguf = model.gguf ? (form.ggufFile ?? defaultGguf(model)) : undefined;
   const token = forms.tokens[model.id] ?? "";
-  const advancedSummary = [gguf ? quantLabel(gguf) : null, model.lora?.mode === "toggle" ? (form.useLora ? model.lora.name : "LoRA off") : null, `Memory: ${placementLabel(form.placement).split(" · ")[0]}`]
+  const advancedSummary = [gguf ? quantLabel(gguf) : null, model.lora?.mode === "toggle" ? (form.useLora ? "DMD2 on" : "DMD2 off") : null, placementLabel(form.placement).split(" · ")[0]]
     .filter(Boolean)
     .join(" · ");
 
@@ -50,11 +50,23 @@ export function ImageControls() {
         <PromptIdeas items={IMAGE_PROMPTS.slice(0, 4).map((p) => ({ label: p.label, onClick: () => patch({ prompt: p.text }) }))} />
       </ControlSection>
 
-      <ControlSection title="Frame" aside={<span className="font-mono text-[11px] tabular-nums text-mist-400">{dims.width} × {dims.height}</span>}>
+      <ControlSection
+        title="Frame"
+        aside={
+          <span className="font-mono text-[11px] tabular-nums text-fg-3">
+            {dims.width} × {dims.height}
+          </span>
+        }
+      >
         <AspectPicker value={form.aspect} onChange={(aspect) => patch({ aspect })} />
-        <SizeControl options={model.dimensions.options} value={form.base} onChange={(base) => patch({ base })} hint={model.dimensions.multiple > 1 ? `Sides snap to multiples of ${model.dimensions.multiple} px.` : undefined} />
+        <SizeControl
+          options={model.dimensions.options}
+          value={form.base}
+          onChange={(base) => patch({ base })}
+          hint={model.dimensions.multiple > 1 ? `Sides snap to multiples of ${model.dimensions.multiple} px.` : undefined}
+        />
         {model.id.includes("ideogram") && form.base >= 2048 && (
-          <Callout icon={<Sparkles className="size-3.5" />}>Ideogram shines at 2048 px, especially with text. For a faster first run, try 1024 or enable the DMD2 2-step LoRA below.</Callout>
+          <Callout>Ideogram shines at 2048 px, especially with text. For a faster first run, try 1024 or enable the DMD2 2-step LoRA below.</Callout>
         )}
       </ControlSection>
 
@@ -68,10 +80,10 @@ export function ImageControls() {
         {model.gguf && <QuantControl model={model} value={gguf} onChange={(file) => patch({ ggufFile: file })} />}
 
         {model.lora?.mode === "toggle" && (
-          <div className="rounded-xl border border-white/[0.07] bg-black/20 p-3">
-            <Switch
+          <div className="rounded-lg border border-line bg-surface p-3">
+            <SwitchRow
               checked={form.useLora}
-              onChange={(useLora) => patch({ useLora })}
+              onChange={(next) => patch({ useLora: next })}
               label={
                 <span className="flex flex-wrap items-center gap-1.5">
                   {model.lora.name}

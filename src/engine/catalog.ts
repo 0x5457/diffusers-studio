@@ -1,12 +1,10 @@
 import type { Placement, TaskId } from "./types";
 
 export interface TaskTheme {
-  from: string;
-  to: string;
-  /** "r, g, b" for translucent glows. */
+  /** Restrained task accent used for dots, progress, sliders and focus rings. */
+  accent: string;
+  /** "r, g, b" for translucent tints. */
   rgb: string;
-  /** Foreground colour that reads well on the accent gradient. */
-  fg: string;
 }
 
 export interface TaskMeta {
@@ -33,7 +31,7 @@ export const TASKS: Record<TaskId, TaskMeta> = {
     sub: "Describe a scene, a mood, a material. A distilled diffusion model paints it on your GPU — four steps, no server.",
     action: "Generate image",
     resultNoun: "image",
-    theme: { from: "#8b5cf6", to: "#ec4899", rgb: "139, 92, 246", fg: "#ffffff" },
+    theme: { accent: "#a78bfa", rgb: "167, 139, 250" },
   },
   edit: {
     id: "edit",
@@ -44,7 +42,7 @@ export const TASKS: Record<TaskId, TaskMeta> = {
     sub: "Generate from text, or drop in reference pictures and call them “Picture 1”, “Picture 2” in your prompt.",
     action: "Run Qwen-Image",
     resultNoun: "image",
-    theme: { from: "#38bdf8", to: "#6366f1", rgb: "56, 189, 248", fg: "#ffffff" },
+    theme: { accent: "#60a5fa", rgb: "96, 165, 250" },
   },
   upscale: {
     id: "upscale",
@@ -55,7 +53,7 @@ export const TASKS: Record<TaskId, TaskMeta> = {
     sub: "Kandinsky ImageSR cleans up an image at 1×, doubles it at 2× or quadruples it at 4× in one step per tile.",
     action: "Upscale image",
     resultNoun: "upscaled image",
-    theme: { from: "#34d399", to: "#84cc16", rgb: "52, 211, 153", fg: "#05140d" },
+    theme: { accent: "#34d399", rgb: "52, 211, 153" },
   },
   video: {
     id: "video",
@@ -66,7 +64,7 @@ export const TASKS: Record<TaskId, TaskMeta> = {
     sub: "Describe the subject, the motion and the camera. Wan renders 16 fps clips that play back as H.264 MP4.",
     action: "Generate video",
     resultNoun: "video",
-    theme: { from: "#fbbf24", to: "#f97316", rgb: "251, 191, 36", fg: "#1a0e03" },
+    theme: { accent: "#fb923c", rgb: "251, 146, 60" },
   },
   music: {
     id: "music",
@@ -77,7 +75,7 @@ export const TASKS: Record<TaskId, TaskMeta> = {
     sub: "Set the style, write structured lyrics and ACE-Step performs 48 kHz stereo with vocals and instruments.",
     action: "Compose music",
     resultNoun: "track",
-    theme: { from: "#fb7185", to: "#d946ef", rgb: "251, 113, 133", fg: "#ffffff" },
+    theme: { accent: "#f472b6", rgb: "244, 114, 182" },
   },
 };
 

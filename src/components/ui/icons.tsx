@@ -1,4 +1,15 @@
 import type { SVGProps } from "react";
+import { Clapperboard, Expand, Image as ImageIcon, Music2, WandSparkles } from "lucide-react";
+import type { TaskId } from "../../engine/types";
+import { cn } from "../../lib/cn";
+
+export const TASK_ICONS: Record<TaskId, typeof ImageIcon> = {
+  image: ImageIcon,
+  edit: WandSparkles,
+  upscale: Expand,
+  video: Clapperboard,
+  music: Music2,
+};
 
 export function GitHubIcon(props: SVGProps<SVGSVGElement>) {
   return (
@@ -8,28 +19,19 @@ export function GitHubIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-
-/** The studio mark: a four-point diffusion spark with a warm gradient. */
-export function LogoMark({ className = "size-9", idSuffix = "a" }: { className?: string; idSuffix?: string }) {
-  const id = `logo-grad-${idSuffix}`;
+/** Monochrome studio mark: a diffusion spark on a light tile. */
+export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id={id} x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#a78bfa" />
-          <stop offset="0.5" stopColor="#f472b6" />
-          <stop offset="1" stopColor="#fb923c" />
-        </linearGradient>
-      </defs>
-      <rect x="1" y="1" width="62" height="62" rx="18" fill="#0d0d1a" />
-      <rect x="1.5" y="1.5" width="61" height="61" rx="17.5" fill="none" stroke={`url(#${id})`} strokeOpacity="0.45" strokeWidth="1.5" />
-      <path
-        d="M32 9.5c2.3 11.3 9.2 18.2 20.5 20.5v4C41.2 36.3 34.3 43.2 32 54.5h-4C25.7 43.2 18.8 36.3 7.5 34v-4C18.8 27.7 25.7 20.8 28 9.5h4Z"
-        fill={`url(#${id})`}
-      />
-      <circle cx="48" cy="16" r="3.2" fill="#fff" fillOpacity="0.92" />
-      <circle cx="16.5" cy="46.5" r="2" fill="#fff" fillOpacity="0.7" />
-      <circle cx="49.5" cy="47" r="1.5" fill="#fff" fillOpacity="0.5" />
-    </svg>
+    <span
+      className={cn(
+        "inline-flex size-7 shrink-0 items-center justify-center rounded-[7px] bg-fg text-[#090a0b] shadow-[0_1px_0_rgba(255,255,255,0.5)_inset,0_1px_2px_rgba(0,0,0,0.4)]",
+        className,
+      )}
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 24 24" className="size-[62%]" fill="currentColor">
+        <path d="M12 1.8c.95 5.2 4.15 8.4 9.35 9.35v1.7c-5.2.95-8.4 4.15-9.35 9.35h-1.7c-.95-5.2-4.15-8.4-9.35-9.35v-1.7c5.2-.95 8.4-4.15 9.35-9.35h1.7Z" />
+      </svg>
+    </span>
   );
 }

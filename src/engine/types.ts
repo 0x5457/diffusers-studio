@@ -1,5 +1,11 @@
 export type TaskId = "image" | "edit" | "upscale" | "video" | "music";
 
+export const TASK_IDS: readonly TaskId[] = ["image", "edit", "upscale", "video", "music"];
+
+export function isTaskId(value: unknown): value is TaskId {
+  return typeof value === "string" && (TASK_IDS as readonly string[]).includes(value);
+}
+
 /** Where the weights live while the pipeline runs. Mirrors Diffusers.js' device_map + offload policy. */
 export type Placement = "fast" | "balanced" | "low";
 

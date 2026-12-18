@@ -1,19 +1,12 @@
-import { ArrowRight, Clapperboard, Expand, HardDrive, Image as ImageIcon, Music2, ShieldCheck, Sparkles, UploadCloud, WandSparkles } from "lucide-react";
+import { ArrowRight, UploadCloud } from "lucide-react";
+import { showcaseForTask, type ShowcaseExample } from "../../data/showcase";
 import { effectiveSteps, getModel, TASKS } from "../../engine/catalog";
-import type { TaskId } from "../../engine/types";
 import { cn } from "../../lib/cn";
-import { IMAGE_PROMPTS, EDIT_PROMPTS, SONG_PRESETS, VIDEO_PROMPTS } from "../../lib/prompts";
+import { EDIT_PROMPTS, IMAGE_PROMPTS, SONG_PRESETS, VIDEO_PROMPTS } from "../../lib/prompts";
 import { useStudioStore } from "../../store/studio";
 import { useFormsState } from "../../store/selectors";
+import { Button } from "../ui/button";
 import { Dropzone } from "./ImageDropzone";
-
-const TASK_ICONS: Record<TaskId, typeof ImageIcon> = {
-  image: ImageIcon,
-  edit: WandSparkles,
-  upscale: Expand,
-  video: Clapperboard,
-  music: Music2,
-};
 
 function scrollToControls(): void {
   if (typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches) {
@@ -23,36 +16,42 @@ function scrollToControls(): void {
 
 function UpscaleEmptyState() {
   const setUpscalePicture = useStudioStore((s) => s.setUpscalePicture);
-  const model = getModel(useStudioStore((s) => s.modelByTask.upscale));
   const forms = useFormsState();
   const pic = forms.upscaleImage;
   const { scale, creativity } = forms.upscale;
-  const theme = TASKS.upscale.theme;
+  const outW = pic ? Math.round(pic.width * scale) : 0;
+  const outH = pic ? Math.round(pic.height * scale) : 0;
+  const mp = pic ? (outW * outH) / 1_000_000 : 0;
 
   if (pic) {
-    const outW = Math.round(pic.width * scale);
-    const outH = Math.round(pic.height * scale);
     return (
-      <div className="relative flex min-h-[520px] flex-1 flex-col items-center justify-center overflow-hidden rounded-[28px] border border-white/[0.08] bg-ink-925/60 p-4 py-10 text-center animate-fade sm:p-8">
-        <div className="pointer-events-none absolute inset-0 bg-grid opacity-25 [mask-image:radial-gradient(70%_65%_at_50%_40%,black,transparent)]" />
-        <div className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(55% 50% at 50% 40%, rgba(${theme.rgb}, 0.16), transparent 70%)` }} />
-        <div className="relative flex flex-col items-center gap-4">
-          <div className="checkerboard relative inline-flex max-w-full items-center justify-center overflow-hidden rounded-2xl border border-white/10 p-1.5 shadow-[0_30px_80px_-24px_rgba(0,0,0,0.9)]">
-            <img src={pic.previewUrl} alt={pic.name} className="max-h-[min(44dvh,420px)] max-w-full rounded-xl object-contain" />
-            <span className="absolute left-4 top-4 rounded-full border border-white/10 bg-black/55 px-2.5 py-1 font-mono text-[10.5px] text-white backdrop-blur-md">Input {pic.width} × {pic.height}</span>
+      <div className="relative flex min-h-[540px] flex-1 flex-col overflow-hidden rounded-xl border border-line bg-surface/30 animate-fade-in">
+        <div className="flex h-11 shrink-0 items-center justify-between border-b border-line px-3.5">
+          <span className="overline">Source picture</span>
+          <span className="font-mono text-[11px] tabular-nums text-fg-3">
+            {pic.width} × {pic.height}
+          </span>
+        </div>
+        <div className="dot-grid relative flex flex-1 items-center justify-center p-5 sm:p-8">
+          <div className="checkerboard relative inline-flex max-w-full items-center justify-center overflow-hidden rounded-lg border border-line p-1.5 shadow-[0_24px_70px_-30px_rgba(0,0,0,0.9)]">
+            <img src={pic.previewUrl} alt={pic.name} className="max-h-[min(42dvh,400px)] max-w-full rounded-md object-contain" />
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className="rounded-full border border-white/10 bg-black/40 px-3.5 py-1.5 font-mono text-[11.5px] text-mist-300 backdrop-blur-md">{scale}× upscale</span>
-            <ArrowRight className="size-4 text-mist-500" />
-            <span className="rounded-full accent-bg px-3.5 py-1.5 font-mono text-[11.5px] font-semibold shadow-[0_10px_26px_-12px_var(--accent-from)]" style={{ color: theme.fg }}>
-              Output {outW} × {outH}
+        </div>
+        <div className="flex flex-col gap-3 border-t border-line bg-panel/60 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11.5px] text-fg-3">
+            <span>
+              {pic.width} × {pic.height}
+            </span>
+            <ArrowRight className="size-3.5 text-fg-5" />
+            <span className="font-medium text-fg">
+              {outW} × {outH}
+            </span>
+            <span className="text-fg-5">·</span>
+            <span className="text-fg-4">
+              {scale}× · {mp >= 10 ? mp.toFixed(0) : mp.toFixed(1)} MP · creativity {creativity}/8
             </span>
           </div>
-          <h2 className="max-w-xl font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">{pic.name} is ready to enhance</h2>
-          <p className="max-w-md text-sm leading-relaxed text-mist-400">
-            Kandinsky ImageSR works one flow step per overlapping tile at creativity {creativity}/8. Press <strong className="font-semibold text-mist-100">Upscale image</strong>{" "}
-            {window.matchMedia?.("(max-width: 1023px)").matches ? "below" : "on the right"} whenever you are ready.
-          </p>
+          <span className="text-[11.5px] text-fg-4">Press “Upscale image” to start</span>
         </div>
       </div>
     );
@@ -63,37 +62,64 @@ function UpscaleEmptyState() {
       onFiles={(files) => files[0] && void setUpscalePicture(files[0])}
       className={({ dragging }) =>
         cn(
-          "relative flex min-h-[480px] flex-1 flex-col items-center justify-center overflow-hidden rounded-[28px] border border-dashed px-5 py-12 text-center transition-all duration-300 sm:px-10",
-          dragging
-            ? "border-[color-mix(in_srgb,var(--accent-from)_70%,transparent)] bg-[color-mix(in_srgb,var(--accent-from)_10%,transparent)]"
-            : "border-white/[0.14] bg-ink-925/60 hover:border-white/[0.28] hover:bg-ink-925/80",
+          "dot-grid relative flex min-h-[540px] flex-1 flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed px-5 py-14 text-center transition-colors duration-200 sm:px-10",
+          dragging ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_6%,transparent)]" : "border-white/[0.13] bg-surface/30 hover:border-white/[0.24] hover:bg-surface/50",
         )
       }
     >
       {({ dragging }) => (
         <div className="relative flex flex-col items-center">
-          <div className="pointer-events-none absolute -top-24 left-1/2 h-64 w-[30rem] -translate-x-1/2 rounded-full opacity-20 blur-[90px] accent-bg" />
-          <div className="relative flex size-24 items-center justify-center">
-            <div className="absolute inset-0 rounded-[28px] accent-bg rotate-[-6deg] shadow-[0_24px_60px_-16px_var(--accent-from)] animate-float" />
-            <UploadCloud className="relative size-10 text-[var(--accent-fg)]" strokeWidth={1.8} />
-            <span className="absolute -right-3 -top-2 size-2.5 rounded-full bg-white/80 animate-float-slow" />
+          <div className="flex size-12 items-center justify-center rounded-xl border border-line bg-panel">
+            <UploadCloud className="size-5 text-[var(--accent)]" strokeWidth={1.9} />
           </div>
-          <h2 className="mt-8 font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">{dragging ? "Drop it right here" : "Drop a picture to enhance"}</h2>
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-mist-300">
-            Clean it up at <strong className="font-medium text-mist-100">1×</strong>, double it at <strong className="font-medium text-mist-100">2×</strong> or quadruple it at{" "}
-            <strong className="font-medium text-mist-100">4×</strong>. Click to browse, drag a file in, or paste from the clipboard with ⌘V.
+          <h2 className="mt-5 text-[26px] font-semibold tracking-[-0.03em] text-fg sm:text-[30px]">{dragging ? "Drop it right here" : "Drop an image to upscale"}</h2>
+          <p className="mt-2.5 max-w-md text-[13.5px] leading-relaxed text-fg-3">
+            Clean it up at <span className="text-fg-2">1×</span>, double it at <span className="text-fg-2">2×</span> or quadruple it at <span className="text-fg-2">4×</span>. Click to browse, drag a file in, or paste from the clipboard with ⌘V.
           </p>
-          <span className="mt-6 inline-flex items-center gap-2 rounded-full accent-bg px-5 py-2.5 text-sm font-semibold shadow-[0_14px_36px_-12px_var(--accent-from)]" style={{ color: TASKS.upscale.theme.fg }}>
-            <ImageIcon className="size-4" /> Choose a picture
+          <span className="mt-6 inline-flex h-9 items-center gap-2 rounded-lg bg-fg px-3.5 text-[13px] font-[560] text-[#0a0b0d] shadow-[0_1px_0_rgba(255,255,255,0.35)_inset]">
+            <UploadCloud className="size-4" /> Choose a picture
           </span>
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11.5px] text-mist-500">
-            <span className="inline-flex items-center gap-1.5"><HardDrive className="size-3.5" /> {model.sizeLabel} first-run download</span>
-            <span className="inline-flex items-center gap-1.5"><Sparkles className="size-3.5" /> One flow step per tile</span>
-            <span className="inline-flex items-center gap-1.5"><ShieldCheck className="size-3.5" /> PNG · JPEG · WebP · up to 40 MB</span>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 font-mono text-[10.5px] text-fg-5">
+            <span>4.4 GB first-run download</span>
+            <span className="text-fg-5">·</span>
+            <span>one flow step per tile</span>
+            <span className="text-fg-5">·</span>
+            <span>PNG · JPEG · WebP · 40 MB max</span>
           </div>
         </div>
       )}
     </Dropzone>
+  );
+}
+
+function ShowcaseStrip({ examples, onPick }: { examples: ShowcaseExample[]; onPick: (example: ShowcaseExample) => void }) {
+  if (!examples.length) return null;
+  return (
+    <div className="mt-6 w-full max-w-[540px]">
+      <div className="flex items-center justify-between px-0.5">
+        <span className="overline">Made in this studio</span>
+        <span className="font-mono text-[10px] text-fg-5">real runs · Bonsai Image 4B</span>
+      </div>
+      <div className="mt-2.5 grid grid-cols-3 gap-2">
+        {examples.map((example) => (
+          <button
+            key={example.id}
+            type="button"
+            title={`Use this prompt — seed ${example.seed || "shown on the Benchmarks page"}, ${example.generationSeconds.toFixed(0)} s`}
+            onClick={() => onPick(example)}
+            className="group relative overflow-hidden rounded-lg border border-line bg-surface text-left transition-colors hover:border-line-strong"
+          >
+            <img src={example.image} alt={example.alt} loading="lazy" decoding="async" className="aspect-square w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent p-2 pt-7">
+              <div className="truncate text-[11px] font-medium text-white sm:text-[11.5px]">{example.title}</div>
+              <div className="whitespace-nowrap font-mono text-[9.5px] text-white/60 sm:text-[10px]">
+                {example.generationSeconds.toFixed(example.generationSeconds % 1 === 0 ? 0 : 1)} s · {example.settings.steps} steps
+              </div>
+            </div>
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -106,30 +132,31 @@ export function EmptyState() {
   const patchEdit = useStudioStore((s) => s.patchEdit);
   const patchVideo = useStudioStore((s) => s.patchVideo);
   const patchMusic = useStudioStore((s) => s.patchMusic);
-  const addEditImages = useStudioStore((s) => s.addEditImages);
 
   if (activeTask === "upscale") return <UpscaleEmptyState />;
 
   const editPics = activeTask === "edit" ? forms.editImages : [];
   const lastEditPic = editPics.at(-1);
-  const theme = meta.theme;
-  const Icon = TASK_ICONS[activeTask];
-  const headline = lastEditPic ? "Describe the change" : meta.headline;
-  const sub = lastEditPic
-    ? `Qwen-Image is ready to edit ${editPics.length === 1 ? "your picture (Picture 1)" : `${editPics.length} pictures — the last one is Picture ${editPics.length}`}. Say what to keep and what to change; the result lands here.`
-    : meta.sub;
 
-  let chips: { label: string; onClick: () => void }[] = [];
+  interface Row {
+    label: string;
+    snippet: string;
+    onClick: () => void;
+  }
+  let rows: Row[] = [];
+  let listTitle = "Start with an example";
   if (activeTask === "image") {
-    chips = IMAGE_PROMPTS.slice(0, 4).map((p) => ({ label: p.label, onClick: () => { patchImage({ prompt: p.text }); scrollToControls(); } }));
+    rows = IMAGE_PROMPTS.slice(0, 4).map((p) => ({ label: p.label, snippet: p.text, onClick: () => { patchImage({ prompt: p.text }); scrollToControls(); } }));
   } else if (activeTask === "edit") {
-    const hasPics = forms.editImages.length > 0;
-    chips = (hasPics ? EDIT_PROMPTS : IMAGE_PROMPTS).slice(0, 4).map((p) => ({ label: p.label, onClick: () => { patchEdit({ prompt: p.text }); scrollToControls(); } }));
+    const source = editPics.length ? EDIT_PROMPTS : IMAGE_PROMPTS;
+    listTitle = editPics.length ? "Edit ideas" : "Start with an example";
+    rows = source.slice(0, 4).map((p) => ({ label: p.label, snippet: p.text, onClick: () => { patchEdit({ prompt: p.text }); scrollToControls(); } }));
   } else if (activeTask === "video") {
-    chips = VIDEO_PROMPTS.slice(0, 4).map((p) => ({ label: p.label, onClick: () => { patchVideo({ prompt: p.text }); scrollToControls(); } }));
+    rows = VIDEO_PROMPTS.slice(0, 4).map((p) => ({ label: p.label, snippet: p.text, onClick: () => { patchVideo({ prompt: p.text }); scrollToControls(); } }));
   } else {
-    chips = SONG_PRESETS.slice(0, 4).map((preset) => ({
+    rows = SONG_PRESETS.slice(0, 4).map((preset) => ({
       label: preset.label,
+      snippet: preset.style,
       onClick: () => {
         patchMusic({
           prompt: preset.style,
@@ -146,107 +173,92 @@ export function EmptyState() {
     }));
   }
 
+  const headline = lastEditPic ? "Describe the change" : meta.headline;
+  const sub = lastEditPic
+    ? `Qwen-Image is ready to edit ${editPics.length === 1 ? "your picture (Picture 1)" : `${editPics.length} pictures — the last one is Picture ${editPics.length}`}. Say what to keep and what to change.`
+    : meta.sub;
+
+  const useLora = activeTask === "image" ? (model.lora?.mode === "toggle" ? forms.image.useLora : false) : false;
+  const pillMeta =
+    activeTask === "image"
+      ? `${model.name} · ${effectiveSteps(model, useLora).value.default} steps · ${model.sizeLabel}`
+      : activeTask === "video"
+        ? `${model.name} · ${model.video?.fps} fps · ${model.sizeLabel}`
+        : activeTask === "music"
+          ? `${model.name} · 48 kHz stereo · ${model.sizeLabel}`
+          : `${model.name} · ${model.sizeLabel}`;
+
+  const showcase = activeTask === "image" ? showcaseForTask("image") : [];
+  const applyShowcase = (example: ShowcaseExample) => {
+    patchImage({ prompt: example.prompt, aspect: example.settings.aspect, base: example.settings.base, steps: example.settings.steps });
+    scrollToControls();
+  };
+
   const facts: string[] = [];
-  if (activeTask === "image") {
-    const useLora = model.lora?.mode === "toggle" ? forms.image.useLora : false;
-    facts.push(`${model.sizeLabel} first-run download`, `${effectiveSteps(model, useLora).value.default} steps`, model.license);
-  } else if (activeTask === "edit") {
-    facts.push(`${model.sizeLabel} first-run download`, "Text-to-image + instruction editing", "Up to 4 reference pictures");
-  } else if (activeTask === "video") {
-    facts.push(`${model.sizeLabel} first-run download`, "480p · 16 fps · H.264 MP4", "Real motion, one continuous shot");
-  } else {
-    facts.push(`${model.sizeLabel} first-run download`, "48 kHz stereo WAV", "Vocals + instruments from lyrics");
-  }
+  if (activeTask === "image") facts.push(`${model.sizeLabel} first-run download`, `${effectiveSteps(model, useLora).value.default} steps`, model.license);
+  else if (activeTask === "edit") facts.push(`${model.sizeLabel} first-run download`, "text-to-image + instruction editing", "up to 4 reference pictures");
+  else if (activeTask === "video") facts.push(`${model.sizeLabel} first-run download`, "480p · 16 fps · H.264 MP4", "one continuous shot");
+  else facts.push(`${model.sizeLabel} first-run download`, "48 kHz stereo WAV", "vocals + instruments from lyrics");
 
   return (
-    <div className="relative flex min-h-[540px] flex-1 flex-col items-center justify-center overflow-hidden rounded-[28px] border border-white/[0.08] bg-ink-925/60 px-5 py-12 text-center animate-fade sm:px-10 sm:py-16">
-      <div className="pointer-events-none absolute inset-0 bg-grid opacity-30 [mask-image:radial-gradient(65%_60%_at_50%_42%,black,transparent_85%)]" />
-      <div className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(60% 50% at 50% 0%, rgba(${theme.rgb}, 0.15), transparent 70%)` }} />
+    <div className="relative flex min-h-[560px] flex-1 flex-col overflow-hidden rounded-xl border border-line bg-surface/30 animate-fade-in">
+      <div className="dot-grid pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(72%_60%_at_50%_18%,black,transparent)]" />
+      <div className="relative mx-auto flex w-full max-w-[720px] flex-1 flex-col items-center justify-center px-5 py-10 text-center sm:px-8 sm:py-12">
+        <div className="inline-flex h-7 items-center gap-2 rounded-full border border-line bg-panel px-3 font-mono text-[10.5px] text-fg-3">
+          <span className="size-1.5 rounded-full" style={{ background: `rgb(${meta.theme.rgb})` }} />
+          {pillMeta}
+        </div>
 
-      {lastEditPic ? (
-        <div className="relative flex flex-col items-center gap-3">
-          <div className="pointer-events-none absolute -inset-8 rounded-full opacity-25 blur-3xl accent-bg" />
-          <div className="relative overflow-hidden rounded-2xl border border-white/12 bg-black/50 shadow-[0_28px_70px_-24px_rgba(0,0,0,0.95)] animate-float-slow">
-            <img src={lastEditPic.previewUrl} alt={lastEditPic.name} className="block max-h-[min(30dvh,260px)] w-auto max-w-full object-contain" />
-            <span className="absolute left-2.5 top-2.5 rounded-md bg-black/65 px-2 py-0.5 text-[10.5px] font-semibold text-white backdrop-blur-md">Picture {editPics.length}</span>
-            <span className="absolute bottom-2.5 right-2.5 rounded-md bg-black/60 px-2 py-0.5 font-mono text-[10.5px] text-white/90 backdrop-blur-md">
-              {lastEditPic.width}×{lastEditPic.height}
-            </span>
-          </div>
-          {editPics.length > 1 && (
-            <div className="flex items-center gap-1.5">
-              {editPics.map((p, index) => (
-                <img
-                  key={p.id}
-                  src={p.previewUrl}
-                  alt={`Picture ${index + 1}`}
-                  className={cn("size-9 rounded-lg border object-cover", index === editPics.length - 1 ? "border-[var(--accent-from)] opacity-100" : "border-white/15 opacity-70")}
-                />
+        <h1 className="mt-5 text-balance text-[32px] font-semibold leading-[1.06] tracking-[-0.035em] text-fg sm:text-[38px]">{headline}</h1>
+        <p className="mt-3 max-w-lg text-[13.5px] leading-relaxed text-fg-3">{sub}</p>
+
+        {lastEditPic && (
+          <div className="mt-6 flex w-full max-w-[540px] items-center gap-3 rounded-xl border border-line bg-panel/80 p-2.5 pr-3.5 text-left">
+            <img src={lastEditPic.previewUrl} alt={lastEditPic.name} className="size-11 shrink-0 rounded-md border border-line object-cover" />
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-[12.5px] font-medium text-fg">{editPics.length === 1 ? "Picture 1 attached" : `${editPics.length} pictures attached`}</div>
+              <div className="mt-0.5 truncate font-mono text-[10.5px] text-fg-4">{editPics.map((p) => `${p.width}×${p.height}`).join(" · ")}</div>
+            </div>
+            <div className="hidden shrink-0 -space-x-2 sm:flex">
+              {editPics.slice(0, 3).map((p, index) => (
+                <img key={p.id} src={p.previewUrl} alt={`Picture ${index + 1}`} className="size-7 rounded border border-line object-cover" />
               ))}
             </div>
-          )}
-        </div>
-      ) : (
-        <div className="relative flex size-32 items-center justify-center sm:size-36">
-          <div className="absolute inset-2 rounded-full accent-bg opacity-35 blur-2xl animate-pulse-soft" />
-          <div className="absolute -inset-3 rounded-full border border-white/[0.06]" />
-          <div className="absolute -inset-9 rounded-full border border-white/[0.035]" />
-          <div className="relative flex size-20 rotate-[-7deg] items-center justify-center rounded-[26px] accent-bg shadow-[0_28px_60px_-16px_var(--accent-from)] animate-float sm:size-24">
-            <Icon className="size-9 sm:size-10" style={{ color: theme.fg }} strokeWidth={1.8} />
           </div>
-          <span className="absolute right-3 top-2 size-2.5 rounded-full accent-bg animate-float [animation-delay:-3s]" />
-          <span className="absolute -left-1 bottom-5 size-2 rounded-full bg-white/70 animate-float-slow [animation-delay:-6s]" />
-          <span className="absolute bottom-1 right-8 size-1.5 rounded-full bg-white/40 animate-float-slow [animation-delay:-2s]" />
-        </div>
-      )}
-
-      <h2 className="relative mt-8 max-w-2xl font-display text-[32px] font-semibold leading-[1.08] tracking-tight text-white sm:text-[42px]">
-        {headline}
-      </h2>
-      <p className="relative mt-3.5 max-w-xl text-[14px] leading-relaxed text-mist-300 sm:text-[15px]">{sub}</p>
-
-      <div className="relative mt-7 flex flex-wrap items-center justify-center gap-2">
-        {activeTask === "edit" && forms.editImages.length === 0 && (
-          <Dropzone
-            multiple
-            onFiles={(files) => void addEditImages(files)}
-            className={({ dragging }) =>
-              cn(
-                "inline-flex items-center gap-2 rounded-full border border-dashed px-4 py-2 text-[12.5px] font-medium transition-all",
-                dragging ? "border-[var(--accent-from)] bg-[rgba(var(--accent-rgb),0.14)] text-white" : "border-white/15 bg-white/[0.03] text-mist-200 hover:border-white/30 hover:bg-white/[0.06]",
-              )
-            }
-          >
-            {() => (
-              <>
-                <UploadCloud className="size-4" /> Start from a picture instead
-              </>
-            )}
-          </Dropzone>
         )}
-        {chips.map((chip) => (
-          <button
-            key={chip.label}
-            type="button"
-            onClick={chip.onClick}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.09] bg-white/[0.035] px-3.5 py-2 text-[12.5px] text-mist-200 transition-all duration-200 hover:border-[color-mix(in_srgb,var(--accent-from)_50%,transparent)] hover:bg-[color-mix(in_srgb,var(--accent-from)_13%,transparent)] hover:text-white"
-          >
-            <Sparkles className="size-3.5 text-[color-mix(in_srgb,var(--accent-from)_60%,white)]" />
-            {activeTask === "image" || activeTask === "edit" || activeTask === "video" ? `Try “${chip.label}”` : chip.label}
-          </button>
-        ))}
-      </div>
-      {activeTask !== "music" && (
-        <p className="relative mt-3 text-[11.5px] text-mist-500">Pick an idea to fill the prompt, or write your own in the panel{window.matchMedia?.("(max-width: 1023px)").matches ? " below" : " on the right"}.</p>
-      )}
 
-      <div className="relative mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[11.5px] text-mist-500">
-        {facts.map((fact, index) => (
-          <span key={fact} className="inline-flex items-center gap-1.5">
-            {index === 0 ? <HardDrive className="size-3.5" /> : index === 1 ? <Sparkles className="size-3.5" /> : <ShieldCheck className="size-3.5" />}
-            {fact}
-          </span>
-        ))}
+        <div className={cn("w-full max-w-[540px] overflow-hidden rounded-xl border border-line bg-panel/80 text-left", lastEditPic ? "mt-3" : "mt-7")}>
+          <div className="flex h-9 items-center justify-between border-b border-line px-3.5">
+            <span className="overline">{listTitle}</span>
+            <span className="font-mono text-[10px] text-fg-5">click to use</span>
+          </div>
+          <div className="divide-y divide-line">
+            {rows.map((row, index) => (
+              <button key={row.label} type="button" onClick={row.onClick} className="group flex w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-white/[0.03]">
+                <span className="w-4 shrink-0 font-mono text-[10px] text-fg-5">{String(index + 1).padStart(2, "0")}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[12.5px] font-medium text-fg-2 transition-colors group-hover:text-fg">{row.label}</span>
+                  <span className="mt-0.5 block truncate text-[11.5px] text-fg-4">{row.snippet}</span>
+                </span>
+                <ArrowRight className="size-3.5 shrink-0 -translate-x-0.5 text-fg-5 opacity-0 transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100" />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <ShowcaseStrip examples={showcase} onPick={applyShowcase} />
+
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 font-mono text-[10.5px] text-fg-5">
+          {facts.map((fact, index) => (
+            <span key={fact} className="inline-flex items-center gap-4">
+              {index > 0 && <span className="h-3 w-px bg-line" aria-hidden="true" />}
+              {fact}
+            </span>
+          ))}
+        </div>
+        <Button variant="ghost" size="xs" className="mt-3 text-fg-4" onClick={() => useStudioStore.getState().setView("benchmarks")}>
+          See measured timings &amp; real examples →
+        </Button>
       </div>
     </div>
   );

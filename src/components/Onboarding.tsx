@@ -1,28 +1,27 @@
 import { ArrowRight, Boxes, Cpu, Globe, HardDrive, Layers, ShieldCheck, Sparkles, TriangleAlert, Zap } from "lucide-react";
 import { gpuHeadline } from "../engine/gpu";
-import { themeVars } from "../lib/theme";
+import { REPO_URL } from "../lib/theme";
 import { useStudioStore } from "../store/studio";
+import { Button, Spinner } from "./ui/button";
+import { DialogDescription, DialogTitle, Modal } from "./ui/dialog";
 import { GitHubIcon, LogoMark } from "./ui/icons";
-import { Modal, ModalClose, Spinner } from "./ui/primitives";
+import { IconButton } from "./ui/button";
 
 const STEPS = [
   {
     icon: Layers,
     title: "Pick a canvas",
     body: "Text to image, reference-guided editing, 1×–4× super resolution, text to video and full songs with lyrics.",
-    color: "from-violet-500/25 to-fuchsia-500/15 text-violet-200 border-violet-400/25",
   },
   {
     icon: HardDrive,
     title: "Load a checkpoint",
-    body: "The first run downloads 4–13 GB straight from huggingface.co into your browser. Weights are verified and cached in IndexedDB where supported.",
-    color: "from-sky-500/25 to-indigo-500/15 text-sky-200 border-sky-400/25",
+    body: "The first run streams 4–13 GB from huggingface.co and caches it in your browser, so later runs start in seconds.",
   },
   {
     icon: Sparkles,
     title: "Generate on your GPU",
     body: "Diffusers.js runs every denoising step locally on WebGPU. Prompts, pictures and results never leave this device.",
-    color: "from-amber-500/25 to-orange-500/15 text-amber-200 border-amber-400/25",
   },
 ];
 
@@ -34,97 +33,112 @@ export function Onboarding() {
   const ready = Boolean(gpu?.webgpu && gpu.adapterAvailable && !gpu.isFallback);
 
   return (
-    <Modal open={open} onClose={dismiss} className="max-w-2xl" label="Welcome to Diffusers Studio">
-      <div className="relative overflow-hidden" style={themeVars({ from: "#a78bfa", to: "#fb923c", rgb: "167, 139, 250", fg: "#ffffff" })}>
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-[radial-gradient(70%_100%_at_20%_0%,rgba(139,92,246,0.35),transparent_60%),radial-gradient(60%_90%_at_85%_5%,rgba(251,146,60,0.22),transparent_65%)]" />
-        <div className="pointer-events-none absolute inset-0 bg-dots opacity-25 [mask-image:linear-gradient(to_bottom,black,transparent_55%)]" />
-        <ModalClose onClose={dismiss} />
-        <div className="relative px-6 pb-6 pt-7 sm:px-8">
-          <LogoMark className="size-12" idSuffix="onboard" />
-          <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-mist-300">
-            <ShieldCheck className="size-3.5 text-emerald-300" /> Local-first · No uploads
+    <Modal
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) dismiss();
+      }}
+      className="max-w-[560px] p-0"
+      onOpenAutoFocus={(event) => {
+        event.preventDefault();
+        const target = (event.currentTarget as HTMLElement | null)?.querySelector<HTMLElement>("[data-autofocus]");
+        target?.focus();
+      }}
+    >
+      <div className="relative">
+        <div className="flex items-start gap-3.5 px-6 pb-5 pt-6">
+          <LogoMark className="mt-0.5 size-8" />
+          <div className="min-w-0 flex-1">
+            <div className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.1em] text-fg-4">
+              <ShieldCheck className="size-3.5 text-emerald-400" /> Local-first · no uploads
+            </div>
+            <DialogTitle className="mt-2.5 text-[22px] font-semibold leading-[1.15] tracking-[-0.03em] text-fg">
+              Generative AI that stays on <span className="text-fg-3">your machine.</span>
+            </DialogTitle>
+            <DialogDescription className="mt-2.5 max-w-[440px] text-[13px] leading-relaxed text-fg-3">
+              Diffusers Studio is a pure-browser workbench for images, video and music, powered by{" "}
+              <a className="text-fg-2 underline decoration-white/20 underline-offset-2 transition-colors hover:text-fg" href="https://github.com/huggingface/diffusers.js" target="_blank" rel="noreferrer">
+                Diffusers.js
+              </a>{" "}
+              on WebGPU. No servers, no account, no telemetry.
+            </DialogDescription>
           </div>
-          <h2 className="mt-3 max-w-lg font-display text-3xl font-semibold leading-[1.1] tracking-tight text-white sm:text-[34px]">
-            Generative AI that stays on <span className="accent-text">your machine</span>.
-          </h2>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-mist-300">
-            Diffusers Studio is a pure-browser workbench for images, video and music, powered by{" "}
-            <a className="font-medium text-mist-100 underline decoration-white/25 underline-offset-2 hover:decoration-white" href="https://github.com/huggingface/diffusers.js" target="_blank" rel="noreferrer">
-              Diffusers.js
-            </a>{" "}
-            on WebGPU. No servers, no sign-up, no telemetry.
-          </p>
+          <IconButton label="Close" size="sm" onClick={dismiss} className="-mr-1.5 -mt-1">
+            <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+              <path d="m3.5 3.5 9 9m0-9-9 9" />
+            </svg>
+          </IconButton>
         </div>
-      </div>
 
-      <div className="space-y-5 px-6 pb-7 sm:px-8">
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="border-t border-line">
           {STEPS.map((step, index) => (
-            <div key={step.title} className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4">
-              <div className="flex items-center justify-between">
-                <span className={`flex size-9 items-center justify-center rounded-xl border bg-gradient-to-br ${step.color}`}>
-                  <step.icon className="size-4.5" />
-                </span>
-                <span className="font-mono text-[11px] text-mist-600">0{index + 1}</span>
+            <div key={step.title} className="flex gap-3.5 border-b border-line px-6 py-4 last:border-b-0">
+              <span className="w-5 shrink-0 pt-0.5 font-mono text-[10.5px] text-fg-5">0{index + 1}</span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 text-[13px] font-medium text-fg">
+                  <step.icon className="size-3.5 text-fg-3" /> {step.title}
+                </div>
+                <p className="mt-1 text-[12px] leading-relaxed text-fg-3">{step.body}</p>
               </div>
-              <div className="mt-3 text-[13.5px] font-semibold text-white">{step.title}</div>
-              <p className="mt-1.5 text-xs leading-relaxed text-mist-400">{step.body}</p>
             </div>
           ))}
         </div>
 
-        <div className="rounded-2xl border border-white/[0.07] bg-black/25 p-4">
-          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-mist-500">
-            <Cpu className="size-3.5" /> Device check
-          </div>
-          {!gpuChecked ? (
-            <div className="mt-3 flex items-center gap-2 text-sm text-mist-300">
-              <Spinner className="text-mist-400" /> Probing for a WebGPU adapter…
+        <div className="px-6 py-4">
+          <div className="rounded-lg border border-line bg-surface/60 p-3.5">
+            <div className="overline flex items-center gap-2">
+              <Cpu className="size-3.5" /> Device check
             </div>
-          ) : ready ? (
-            <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
-              <span className="flex items-center gap-2 font-medium text-emerald-200">
-                <Zap className="size-4" /> {gpuHeadline(gpu)}
-              </span>
-              <span className="text-mist-400">Hardware WebGPU adapter detected{gpu?.shaderF16 ? " · shader-f16 available" : ""}.</span>
-            </div>
-          ) : (
-            <div className="mt-2.5 space-y-1.5 text-[13px]">
-              <div className="flex items-start gap-2 font-medium text-amber-200">
-                <TriangleAlert className="mt-0.5 size-4 shrink-0" />
-                <span>{gpu?.webgpu ? gpuHeadline(gpu) : "WebGPU is not available in this browser."}</span>
+            {!gpuChecked ? (
+              <div className="mt-2.5 flex items-center gap-2 text-[12.5px] text-fg-3">
+                <Spinner /> Probing for a WebGPU adapter…
               </div>
-              <p className="pl-6 text-xs leading-relaxed text-mist-400">
-                {gpu?.reason ?? "Open this page in a recent desktop Chrome or Edge over HTTPS (or localhost) with hardware acceleration enabled. You can still browse the studio, gallery and model catalogue."}
-              </p>
-            </div>
-          )}
+            ) : ready ? (
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px]">
+                <span className="inline-flex items-center gap-2 font-medium text-emerald-300">
+                  <Zap className="size-3.5" /> {gpuHeadline(gpu)}
+                </span>
+                <span className="text-fg-3">Hardware adapter detected{gpu?.shaderF16 ? " · shader-f16 available" : ""}.</span>
+              </div>
+            ) : (
+              <div className="mt-2 space-y-1.5">
+                <div className="flex items-start gap-2 text-[12.5px] font-medium text-amber-200/90">
+                  <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
+                  <span>{gpu?.webgpu ? gpuHeadline(gpu) : "WebGPU is not available in this browser."}</span>
+                </div>
+                <p className="pl-[22px] text-[11.5px] leading-relaxed text-fg-4">
+                  {gpu?.reason ?? "Open this page in desktop Chrome or Edge over HTTPS with hardware acceleration enabled. You can still browse the studio, gallery and model catalogue."}
+                </p>
+              </div>
+            )}
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11.5px] text-mist-500">
-          <span className="flex items-center gap-1.5">
-            <Globe className="size-3.5" /> Weights stream from huggingface.co
-          </span>
-          <span className="flex items-center gap-1.5">
-            <Boxes className="size-3.5" /> Check licences before commercial use
-          </span>
-          <span className="flex items-center gap-1.5">
-            <HardDrive className="size-3.5" /> 8 GB+ VRAM recommended
-          </span>
-        </div>
-
-        <div className="flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <a href="https://github.com/0x5457/diffusers-studio" target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 text-xs text-mist-400 transition hover:text-white">
-            <GitHubIcon className="size-4" /> Open source on GitHub
-          </a>
-          <button
-            type="button"
-            data-autofocus
-            onClick={dismiss}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-500 via-fuchsia-500 to-orange-400 px-5 py-3 text-sm font-semibold text-white shadow-[0_16px_40px_-14px_rgba(217,70,239,0.8)] transition hover:brightness-110 active:scale-[0.98]"
-          >
-            {ready ? "Enter the studio" : "Explore the studio"} <ArrowRight className="size-4" />
-          </button>
+        <div className="flex flex-col gap-4 border-t border-line px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-[10px] text-fg-5">
+            <span className="inline-flex items-center gap-1.5">
+              <Globe className="size-3" /> weights from huggingface.co
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Boxes className="size-3" /> check licences
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <HardDrive className="size-3" /> 8 GB+ VRAM recommended
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <a
+              href={REPO_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex h-9 items-center gap-2 rounded-lg px-2.5 text-[12.5px] font-medium text-fg-3 transition-colors hover:bg-white/[0.05] hover:text-fg"
+            >
+              <GitHubIcon className="size-4" />
+            </a>
+            <Button variant="primary" size="xl" icon={<ArrowRight className="size-4" />} onClick={dismiss} className="flex-row-reverse" data-autofocus>
+              {ready ? "Enter the studio" : "Explore the studio"}
+            </Button>
+          </div>
         </div>
       </div>
     </Modal>

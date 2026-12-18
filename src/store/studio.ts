@@ -22,9 +22,10 @@ import { loadDiffusers } from "../lib/diffusers";
 import { blobToImageData, loadPictureFile } from "../lib/image";
 import { clamp, errorMessage, formatElapsed, isAbortError, randomSeed, uid } from "../lib/format";
 import { useGalleryStore } from "./gallery";
+import { navigateTo, paths } from "../lib/router";
 import { toast } from "./toasts";
 
-export type View = "studio" | "gallery" | "models";
+export type View = "studio" | "gallery" | "models" | "benchmarks" | "storage" | "notfound";
 
 export interface PipelineState {
   status: "idle" | "loading" | "ready" | "generating";
@@ -230,11 +231,24 @@ export const useStudioStore = create<StudioStore>((set, get) => ({
 
   showOnboarding: () => set({ onboardingOpen: true }),
 
-  setView: (view) => set({ view }),
+  setView: (view) => {
+    if (view === "studio") {
+      const task = get().activeTask;
+      set({ view: "studio" });
+      navigateTo(paths.studio(task));
+      return;
+    }
+    set({ view });
+    if (view === "notfound") return;
+    navigateTo(view === "gallery" ? paths.gallery : view === "models" ? paths.models : view === "storage" ? paths.storage : paths.benchmarks);
+  },
 
   setTask: (task) => set({ activeTask: task }),
 
-  openTask: (task) => set({ activeTask: task, view: "studio" }),
+  openTask: (task) => {
+    set({ activeTask: task, view: "studio" });
+    navigateTo(paths.studio(task));
+  },
 
   setModel: (task, modelId) => {
     if (!findModel(modelId)) return;
@@ -383,11 +397,13 @@ export const useStudioStore = create<StudioStore>((set, get) => ({
           const editImages = [...(overflow ? s.editImages.slice(1) : s.editImages), pic];
           return { editImages, edit: { ...s.edit, aspect: model.matchInputAspect ? "match" : s.edit.aspect }, activeTask: "edit", view: "studio" };
         });
+        navigateTo(paths.studio("edit"));
         toast.success("Added to Edit as a reference picture", "Describe the change and mention “Picture 1” in your prompt.");
       } else {
         const old = get().upscaleImage;
         if (old) URL.revokeObjectURL(old.previewUrl);
         set({ upscaleImage: pic, activeTask: "upscale", view: "studio" });
+        navigateTo(paths.studio("upscale"));
         toast.success("Ready to upscale", "Pick 1×, 2× or 4× and let Kandinsky add the detail.");
       }
     } catch (error) {
@@ -474,6 +490,7 @@ export const useStudioStore = create<StudioStore>((set, get) => ({
       return;
     }
     set((s) => ({ ...applyItemToForms(s, item) as Partial<StudioStore>, activeTask: item.task, view: "studio" }));
+    navigateTo(paths.studio(item.task));
     if (item.task === "edit" && !item.input) {
       set((s) => ({ edit: { ...s.edit, aspect: s.edit.aspect === "match" ? "1:1" : s.edit.aspect } }));
     }

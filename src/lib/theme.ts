@@ -1,18 +1,20 @@
 import type { CSSProperties } from "react";
 import type { TaskTheme } from "../engine/catalog";
 
+/** Sets the task accent CSS custom properties consumed by sliders, switches, dots and focus rings. */
 export function themeVars(theme: TaskTheme): CSSProperties {
   return {
-    "--accent-from": theme.from,
-    "--accent-to": theme.to,
+    "--accent": theme.accent,
     "--accent-rgb": theme.rgb,
-    "--accent-fg": theme.fg,
   } as CSSProperties;
 }
 
-export const VIEW_THEMES: Record<"gallery" | "models", TaskTheme> = {
-  gallery: { from: "#a78bfa", to: "#f472b6", rgb: "167, 139, 250", fg: "#ffffff" },
-  models: { from: "#38bdf8", to: "#818cf8", rgb: "56, 189, 248", fg: "#ffffff" },
+export const VIEW_THEMES: Record<"gallery" | "models" | "benchmarks" | "storage" | "notfound", TaskTheme> = {
+  gallery: { accent: "#e4e4e7", rgb: "228, 228, 231" },
+  models: { accent: "#e4e4e7", rgb: "228, 228, 231" },
+  benchmarks: { accent: "#e4e4e7", rgb: "228, 228, 231" },
+  storage: { accent: "#e4e4e7", rgb: "228, 228, 231" },
+  notfound: { accent: "#e4e4e7", rgb: "228, 228, 231" },
 };
 
 export const REPO_URL = "https://github.com/0x5457/diffusers-studio";

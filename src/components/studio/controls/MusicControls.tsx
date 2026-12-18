@@ -1,12 +1,11 @@
 import { useRef } from "react";
-import { AudioLines, Eraser, Music2, PenLine, Sparkles, Wand2 } from "lucide-react";
+import { AudioLines, Eraser, Music2, PenLine, Wand2 } from "lucide-react";
 import { getModel, placementLabel } from "../../../engine/catalog";
-import { cn } from "../../../lib/cn";
 import { KEY_SCALES, SECTION_TAGS, SONG_PRESETS, TIME_SIGNATURES, VOCAL_LANGUAGES, type SongPreset } from "../../../lib/prompts";
 import { useStudioStore } from "../../../store/studio";
 import { useFormsState } from "../../../store/selectors";
-import { Segmented, Slider, Switch, inputClass, selectClass } from "../../ui/primitives";
-import { AdvancedSection, Callout, ControlSection, ModelSwapHint, PlacementControl, PromptField, SeedControl, StepsControl } from "./shared";
+import { Segmented } from "../../ui/toggle-group";
+import { AdvancedSection, Callout, ControlSection, FieldRow, ModelSwapHint, PlacementControl, PromptField, SeedControl, SelectField, SliderField, StepsControl, SwitchRow } from "./shared";
 
 export function MusicControls() {
   const forms = useFormsState();
@@ -63,24 +62,24 @@ export function MusicControls() {
           onDice={surpriseStyle}
           rows={3}
           placeholder="Dreamy synthwave, analog arpeggios, gated drums, airy female vocals, neon night-drive energy…"
-          hint="Describe genre, instruments, vocal type and mood. This is the producer's brief — it does not need to be a sentence."
+          hint="Describe genre, instruments, vocal type and mood — the producer's brief."
         />
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-0.5 text-[11px] font-medium text-mist-500">Song starters</span>
+          <span className="mr-0.5 font-mono text-[10.5px] uppercase tracking-[0.08em] text-fg-5">Starters</span>
           {SONG_PRESETS.map((preset) => (
             <button
               key={preset.label}
               type="button"
               onClick={() => applyPreset(preset)}
-              className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11.5px] text-mist-300 transition-all duration-200 hover:border-[color-mix(in_srgb,var(--accent-from)_45%,transparent)] hover:bg-[color-mix(in_srgb,var(--accent-from)_12%,transparent)] hover:text-white"
+              className="inline-flex h-[26px] items-center gap-1.5 rounded-md border border-line bg-surface px-2 text-[11.5px] text-fg-2 transition-colors hover:border-line-strong hover:bg-surface-2 hover:text-fg"
             >
-              <Music2 className="size-3" /> {preset.label}
+              <Music2 className="size-3 text-fg-4" /> {preset.label}
             </button>
           ))}
         </div>
       </ControlSection>
 
-      <ControlSection title="Lyrics" aside={<span className="font-mono text-[11px] tabular-nums text-mist-500">{form.lyrics.length} chars</span>}>
+      <ControlSection title="Lyrics" aside={<span className="font-mono text-[11px] tabular-nums text-fg-4">{form.lyrics.length} chars</span>}>
         <textarea
           ref={lyricsRef}
           value={form.lyrics}
@@ -88,11 +87,11 @@ export function MusicControls() {
           rows={10}
           spellCheck={false}
           placeholder={"[Verse]\nPaper lanterns on the wire\nSwinging low above the street\n\n[Chorus]\nLight them up and let them glow"}
-          className={cn(inputClass, "min-h-[236px] resize-y font-sans text-[13px] leading-relaxed")}
+          className="field min-h-[232px] resize-y text-[12.5px] leading-relaxed"
           aria-label="Lyrics"
         />
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-0.5 flex items-center gap-1 text-[11px] font-medium text-mist-500">
+          <span className="mr-0.5 flex items-center gap-1 font-mono text-[10.5px] uppercase tracking-[0.08em] text-fg-5">
             <PenLine className="size-3" /> Insert
           </span>
           {SECTION_TAGS.map((tag) => (
@@ -100,35 +99,33 @@ export function MusicControls() {
               key={tag}
               type="button"
               onClick={() => insertTag(tag)}
-              className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-2 py-1 font-mono text-[11px] text-mist-300 transition hover:border-white/20 hover:bg-white/[0.07] hover:text-white"
+              className="h-[26px] rounded-md border border-line bg-surface px-2 font-mono text-[10.5px] text-fg-2 transition-colors hover:border-line-strong hover:bg-surface-2 hover:text-fg"
             >
               {tag}
             </button>
           ))}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1">
           <button
             type="button"
             onClick={() => applyPreset(SONG_PRESETS[0]!)}
-            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11.5px] font-medium text-mist-300 transition hover:bg-white/[0.06] hover:text-white"
+            className="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[11.5px] font-medium text-fg-3 transition-colors hover:bg-white/[0.05] hover:text-fg"
           >
             <Wand2 className="size-3.5" /> Fill in “Paper lanterns”
           </button>
           {form.lyrics && (
-            <button type="button" onClick={() => patch({ lyrics: "" })} className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11.5px] text-mist-500 transition hover:bg-white/[0.06] hover:text-mist-100">
+            <button type="button" onClick={() => patch({ lyrics: "" })} className="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[11.5px] text-fg-4 transition-colors hover:bg-white/[0.05] hover:text-fg-2">
               <Eraser className="size-3.5" /> Clear
             </button>
           )}
         </div>
-        <p className="text-xs leading-relaxed text-mist-400">
-          {instrumental
-            ? "No lyrics — ACE-Step will generate an instrumental ([Instrumental])."
-            : "Tags such as [Verse] and [Chorus] structure the song. Each line is sung roughly in order."}
+        <p className="text-[11.5px] leading-relaxed text-fg-4">
+          {instrumental ? "No lyrics — ACE-Step will generate an instrumental ([Instrumental])." : "Tags such as [Verse] and [Chorus] structure the song. Each line is sung roughly in order."}
         </p>
       </ControlSection>
 
       <ControlSection title="Arrangement">
-        <Slider
+        <SliderField
           label="Length"
           min={15}
           max={180}
@@ -145,53 +142,40 @@ export function MusicControls() {
           hint="Longer songs take proportionally longer to sample and decode."
         />
 
-        <div className="space-y-3 rounded-xl border border-white/[0.07] bg-black/20 p-3">
-          <Switch checked={form.autoBpm} onChange={(autoBpm) => patch({ autoBpm })} label="Auto tempo" description={form.autoBpm ? "Let the model pick a tempo that suits the style." : "Steer the groove with an explicit BPM."} />
-          {!form.autoBpm && (
-            <Slider label="Tempo" min={50} max={180} step={1} value={form.bpm} onChange={(bpm) => patch({ bpm })} format={(v) => `${v} BPM`} />
-          )}
+        <div className="space-y-3 rounded-lg border border-line bg-surface/60 p-3">
+          <SwitchRow
+            checked={form.autoBpm}
+            onChange={(autoBpm) => patch({ autoBpm })}
+            label="Auto tempo"
+            description={form.autoBpm ? "Let the model pick a tempo that suits the style." : "Steer the groove with an explicit BPM."}
+          />
+          {!form.autoBpm && <SliderField label="Tempo" min={50} max={180} step={1} value={form.bpm} onChange={(bpm) => patch({ bpm })} format={(v) => `${v} BPM`} />}
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5">
-          <div className="col-span-2 space-y-1.5">
-            <label htmlFor="music-key" className="text-[13px] font-medium text-mist-200">
-              Key
-            </label>
-            <select id="music-key" className={selectClass} value={form.keyscale} onChange={(event) => patch({ keyscale: event.target.value })}>
-              <option value="" className="bg-ink-900">
-                Auto — let the model decide
-              </option>
-              {KEY_SCALES.map((key) => (
-                <option key={key} value={key} className="bg-ink-900">
-                  {key}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="space-y-1.5">
-            <span className="text-[13px] font-medium text-mist-200">Meter</span>
-            <Segmented
-              fill
-              size="sm"
-              ariaLabel="Time signature"
-              value={form.timesignature}
-              onChange={(timesignature) => patch({ timesignature })}
-              options={TIME_SIGNATURES.map((t) => ({ value: t.value, label: t.label.split(" · ")[0]!, title: t.label }))}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label htmlFor="music-language" className="text-[13px] font-medium text-mist-200">
-              Vocals
-            </label>
-            <select id="music-language" className={selectClass} value={form.language} onChange={(event) => patch({ language: event.target.value })}>
-              {VOCAL_LANGUAGES.map((lang) => (
-                <option key={lang.code} value={lang.code} className="bg-ink-900">
-                  {lang.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
+        <SelectField
+          label="Key"
+          value={form.keyscale || "auto"}
+          onChange={(value) => patch({ keyscale: value === "auto" ? "" : value })}
+          options={[{ value: "auto", label: "Auto — let the model decide" }, ...KEY_SCALES.map((key) => ({ value: key, label: key }))]}
+        />
+
+        <FieldRow label="Meter">
+          <Segmented
+            fill
+            size="sm"
+            ariaLabel="Time signature"
+            value={form.timesignature}
+            onChange={(timesignature) => patch({ timesignature })}
+            options={TIME_SIGNATURES.map((t) => ({ value: t.value, label: t.label.split(" · ")[0]!, title: t.label }))}
+          />
+        </FieldRow>
+
+        <SelectField
+          label="Vocals"
+          value={form.language}
+          onChange={(language) => patch({ language })}
+          options={VOCAL_LANGUAGES.map((lang) => ({ value: lang.code, label: lang.label }))}
+        />
       </ControlSection>
 
       <ControlSection title="Sampling">
@@ -199,8 +183,8 @@ export function MusicControls() {
         <SeedControl task="music" />
       </ControlSection>
 
-      <AdvancedSection description={`48 kHz stereo · shift ${form.shift.toFixed(1)} · Memory: ${placementLabel(form.placement).split(" · ")[0]}`}>
-        <Slider
+      <AdvancedSection description={`48 kHz stereo · shift ${form.shift.toFixed(1)} · ${placementLabel(form.placement).split(" · ")[0]}`}>
+        <SliderField
           label="Schedule shift"
           min={1}
           max={6}
@@ -218,8 +202,8 @@ export function MusicControls() {
       </AdvancedSection>
 
       {form.prompt.length === 0 && (
-        <Callout tone="info" icon={<Sparkles className="size-3.5" />}>
-          New here? Pick a <strong className="font-semibold text-mist-100">song starter</strong> above — it fills the style, lyrics and tempo for you.
+        <Callout>
+          New here? Pick a <strong className="font-medium text-fg-2">song starter</strong> above — it fills the style, lyrics and tempo for you.
         </Callout>
       )}
     </>

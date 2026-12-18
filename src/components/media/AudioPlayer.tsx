@@ -30,11 +30,8 @@ export function AudioPlayer({ blob, peaks, duration, sampleRate, channels, varia
   const toggle = () => {
     const audio = audioRef.current;
     if (!audio) return;
-    if (audio.paused) {
-      void audio.play().catch(() => setPlaying(false));
-    } else {
-      audio.pause();
-    }
+    if (audio.paused) void audio.play().catch(() => setPlaying(false));
+    else audio.pause();
   };
 
   const seekTo = (fraction: number) => {
@@ -67,7 +64,33 @@ export function AudioPlayer({ blob, peaks, duration, sampleRate, channels, varia
   const srLabel = sampleRate ? `${(sampleRate / 1000).toFixed(sampleRate % 1000 === 0 ? 0 : 1)} kHz` : "";
   const chLabel = channels === 2 ? "stereo" : channels === 1 ? "mono" : "";
 
-  const audio = <audio ref={audioRef} src={url ?? undefined} preload="metadata" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onTimeUpdate={(e) => setCurrent(e.currentTarget.currentTime)} onEnded={(e) => { e.currentTarget.currentTime = 0; setPlaying(false); setCurrent(0); }} className="hidden" />;
+  const audio = (
+    <audio
+      ref={audioRef}
+      src={url ?? undefined}
+      preload="metadata"
+      onPlay={() => setPlaying(true)}
+      onPause={() => setPlaying(false)}
+      onTimeUpdate={(e) => setCurrent(e.currentTarget.currentTime)}
+      onEnded={(e) => {
+        e.currentTarget.currentTime = 0;
+        setPlaying(false);
+        setCurrent(0);
+      }}
+      className="hidden"
+    />
+  );
+
+  const seekProps = {
+    role: "slider" as const,
+    tabIndex: 0,
+    "aria-label": "Seek audio",
+    "aria-valuemin": 0,
+    "aria-valuemax": Math.round(total),
+    "aria-valuenow": Math.round(current),
+    onPointerDown: onPointerSeek,
+    onKeyDown: onKeySeek,
+  };
 
   if (variant === "compact") {
     return (
@@ -77,26 +100,15 @@ export function AudioPlayer({ blob, peaks, duration, sampleRate, channels, varia
           type="button"
           onClick={toggle}
           aria-label={playing ? "Pause" : "Play"}
-          className="flex size-11 shrink-0 items-center justify-center rounded-full accent-bg text-white shadow-[0_10px_24px_-10px_var(--accent-from)] transition hover:brightness-110 active:scale-95"
-          style={{ color: "var(--accent-fg, #fff)" }}
+          className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-fg text-[#0a0b0d] transition hover:bg-[#e6e7e9] active:scale-95"
         >
-          {playing ? <Pause className="size-4.5 fill-current" /> : <Play className="size-4.5 translate-x-[1px] fill-current" />}
+          {playing ? <Pause className="size-3.5 fill-current" /> : <Play className="size-3.5 translate-x-[1px] fill-current" />}
         </button>
         <div className="min-w-0 flex-1 space-y-1.5">
-          <div
-            role="slider"
-            tabIndex={0}
-            aria-label="Seek audio"
-            aria-valuemin={0}
-            aria-valuemax={Math.round(total)}
-            aria-valuenow={Math.round(current)}
-            onPointerDown={onPointerSeek}
-            onKeyDown={onKeySeek}
-            className="h-10 cursor-pointer touch-none select-none outline-none"
-          >
+          <div {...seekProps} className="h-9 cursor-pointer touch-none select-none outline-none">
             <WaveformBars peaks={peaks} progress={progress} />
           </div>
-          <div className="flex items-center justify-between font-mono text-[11px] tabular-nums text-mist-500">
+          <div className="flex items-center justify-between font-mono text-[10.5px] tabular-nums text-fg-4">
             <span>{formatClock(current)}</span>
             <span>{formatClock(total)}</span>
           </div>
@@ -106,48 +118,33 @@ export function AudioPlayer({ blob, peaks, duration, sampleRate, channels, varia
   }
 
   return (
-    <div className={cn("flex w-full flex-col items-center gap-5 sm:flex-row sm:items-center sm:gap-6", className)}>
+    <div className={cn("flex w-full flex-col items-center gap-5 sm:flex-row sm:gap-6", className)}>
       {audio}
-      <div className="relative">
-        <AudioArtwork playing={playing} />
-        <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-center">
-          <span className="rounded-full bg-black/35 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-white/85 backdrop-blur-md">48 kHz · stereo</span>
-        </div>
-      </div>
+      <AudioArtwork playing={playing} />
       <div className="w-full min-w-0 flex-1 space-y-3">
         <div className="flex items-center justify-between gap-3">
-          <div>
-            <div className="text-[10.5px] font-semibold uppercase tracking-[0.17em] text-mist-500">Generated track</div>
-            <div className="mt-0.5 font-display text-lg font-semibold tracking-tight text-white">
-              {formatClock(total)} <span className="text-mist-400">·</span> <span className="text-sm font-medium text-mist-300">{[srLabel, chLabel].filter(Boolean).join(" ")}</span>
+          <div className="min-w-0">
+            <div className="overline">Generated track</div>
+            <div className="mt-1.5 font-mono text-[15px] font-medium tracking-[-0.02em] text-fg">
+              {formatClock(total)} <span className="text-fg-5">·</span>{" "}
+              <span className="text-[12px] font-normal text-fg-3">{[srLabel, chLabel].filter(Boolean).join(" ")}</span>
             </div>
           </div>
           <button
             type="button"
             onClick={toggle}
             aria-label={playing ? "Pause" : "Play"}
-            className="flex size-12 shrink-0 items-center justify-center rounded-full accent-bg shadow-[0_12px_28px_-10px_var(--accent-from)] transition hover:brightness-110 active:scale-95"
-            style={{ color: "var(--accent-fg, #fff)" }}
+            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-fg text-[#0a0b0d] shadow-[0_1px_0_rgba(255,255,255,0.35)_inset] transition hover:bg-[#e6e7e9] active:scale-95"
           >
-            {playing ? <Pause className="size-5 fill-current" /> : <Play className="size-5 translate-x-[1.5px] fill-current" />}
+            {playing ? <Pause className="size-4 fill-current" /> : <Play className="size-4 translate-x-[1.5px] fill-current" />}
           </button>
         </div>
-        <div
-          role="slider"
-          tabIndex={0}
-          aria-label="Seek audio"
-          aria-valuemin={0}
-          aria-valuemax={Math.round(total)}
-          aria-valuenow={Math.round(current)}
-          onPointerDown={onPointerSeek}
-          onKeyDown={onKeySeek}
-          className="group h-24 cursor-pointer touch-none select-none rounded-xl outline-none transition-opacity hover:opacity-95"
-        >
+        <div {...seekProps} className="h-20 cursor-pointer touch-none select-none outline-none">
           <WaveformBars peaks={peaks} progress={progress} />
         </div>
-        <div className="flex items-center justify-between font-mono text-[11.5px] tabular-nums text-mist-400">
+        <div className="flex items-center justify-between font-mono text-[10.5px] tabular-nums text-fg-4">
           <span>{formatClock(current)}</span>
-          <span className="text-mist-600">Click the waveform to seek</span>
+          <span className="hidden text-fg-5 sm:inline">click waveform to seek</span>
           <span>{formatClock(total)}</span>
         </div>
       </div>
