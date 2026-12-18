@@ -197,7 +197,7 @@ src/
 
 ## Licences and credits
 
-- Application code: [MIT](LICENSE).
+- Application code: [MIT](LICENSE) — see [NOTICE](NOTICE) for third-party components.
 - [Diffusers.js](https://github.com/huggingface/diffusers.js) © Hugging Face: Apache 2.0 — consumed as an npm dependency, not vendored.
 - Model weights, LoRAs and tiny autoencoders belong to their authors and keep their own licences (Apache 2.0, MIT, CC BY-NC 4.0, Qwen research licence, FLUX Kommunity licence, Ideogram non-commercial terms). Check each card in the **Models & vault** view or on Hugging Face before commercial use.
 - Fonts: Inter, Space Grotesk and JetBrains Mono via Fontsource (SIL Open Font License).

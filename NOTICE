@@ -1,0 +1,8 @@
+Diffusers Studio — third-party notice
+=====================================
+
+This project is an independent demo application. It uses the published
+`@huggingface/diffusers` npm package (Apache-2.0) as a dependency and does not
+include or redistribute its source code. Model weights are downloaded by the
+user's browser directly from the Hugging Face Hub and remain subject to each
+checkpoint's own licence; see the in-app Models & vault view for details.
